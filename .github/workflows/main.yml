@@ -1,0 +1,508 @@
+name: Build MK MANIK OLD MESSAGER APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare MK MANIK OLD MESSAGER Project
+        shell: bash
+        run: |
+          if [ ! -f "app/build.gradle.kts" ]; then
+            echo "Generating MK MANIK OLD MESSAGER Android project..."
+            mkdir -p app/src/main/java/com/mkvip/bigdpbrowser app/src/main/res/layout app/src/main/res/values
+
+            cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "MK MANIK OLD MESSAGER"
+          include(":app")
+          EOF
+
+            cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+            cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
+
+            cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.mkvip.bigdpbrowser"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.mkvip.bigdpbrowser"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+              buildFeatures {
+                  viewBinding = true
+              }
+          }
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+              implementation("androidx.webkit:webkit:1.12.1")
+          }
+          EOF
+
+            cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <application
+                  android:allowBackup="true"
+                  android:hardwareAccelerated="true"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.MKBigDpBrowser"
+                  android:usesCleartextTraffic="false">
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+            cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">MK MANIK OLD MESSAGER</string>
+          </resources>
+          EOF
+
+            cat << 'EOF' > app/src/main/res/values/colors.xml
+          <resources>
+              <color name="bg">#0A0B0F</color>
+              <color name="surface">#12141C</color>
+              <color name="surface_elevated">#1B1F2B</color>
+              <color name="border">#272C3D</color>
+              <color name="accent">#38BDF8</color>
+              <color name="accent_soft">#0E2E42</color>
+              <color name="emerald">#10B981</color>
+              <color name="emerald_soft">#0B2E25</color>
+              <color name="rose">#F43F5E</color>
+              <color name="white">#F8FAFC</color>
+              <color name="muted">#94A3B8</color>
+          </resources>
+          EOF
+
+            cat << 'EOF' > app/src/main/res/values/themes.xml
+          <resources>
+              <style name="Theme.MKBigDpBrowser" parent="Theme.Material3.Dark.NoActionBar">
+                  <item name="colorPrimary">@color/accent</item>
+                  <item name="android:windowBackground">@color/bg</item>
+                  <item name="android:statusBarColor">@color/surface</item>
+                  <item name="android:navigationBarColor">@color/surface</item>
+              </style>
+          </resources>
+          EOF
+
+            cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/rootLayout"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@color/bg"
+              android:orientation="vertical">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="46dp"
+                  android:background="@color/surface"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingHorizontal="6dp">
+                  <TextView android:id="@+id/btnBack" android:layout_width="36dp" android:layout_height="36dp" android:gravity="center" android:text="‹" android:textColor="@color/white" android:textSize="22sp" />
+                  <TextView android:id="@+id/btnReload" android:layout_width="34dp" android:layout_height="36dp" android:gravity="center" android:text="↻" android:textColor="@color/muted" android:textSize="17sp" />
+                  <LinearLayout android:id="@+id/urlBar" android:layout_width="0dp" android:layout_height="32dp" android:layout_marginHorizontal="6dp" android:layout_weight="1" android:background="@color/surface_elevated" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="10dp">
+                      <TextView android:id="@+id/tvTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="MK MANIK OLD MESSAGER · messenger.com" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold" />
+                  </LinearLayout>
+                  <TextView android:id="@+id/btnStyle" android:layout_width="38dp" android:layout_height="36dp" android:gravity="center" android:text="⚙" android:textColor="@color/accent" android:textSize="18sp" />
+              </LinearLayout>
+              <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border" />
+              <WebView android:id="@+id/webView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@color/bg" />
+              <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border" />
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/surface" android:orientation="horizontal" android:paddingHorizontal="6dp" android:paddingVertical="6dp">
+                  <Button android:id="@+id/btnBigDpToggle" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginEnd="3dp" android:layout_weight="1.25" android:backgroundTint="@color/accent" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="2dp" android:text="Big DP ON" android:textAllCaps="false" android:textColor="#06121E" android:textSize="11sp" android:textStyle="bold" />
+                  <Button android:id="@+id/btnCols" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginHorizontal="2dp" android:layout_weight="0.9" android:backgroundTint="@color/surface_elevated" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="2dp" android:text="2-Col" android:textAllCaps="false" android:textColor="@color/white" android:textSize="11sp" />
+                  <Button android:id="@+id/btnCircle" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginHorizontal="2dp" android:layout_weight="1" android:backgroundTint="@color/surface_elevated" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="2dp" android:text="Circle ON" android:textAllCaps="false" android:textColor="@color/white" android:textSize="10.5sp" />
+                  <Button android:id="@+id/btnMic" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginHorizontal="2dp" android:layout_weight="0.95" android:backgroundTint="@color/emerald_soft" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="2dp" android:text="Mic ON" android:textAllCaps="false" android:textColor="@color/emerald" android:textSize="10.5sp" />
+                  <Button android:id="@+id/btnSpeaker" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginStart="3dp" android:layout_weight="0.95" android:backgroundTint="@color/accent_soft" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="2dp" android:text="Speaker" android:textAllCaps="false" android:textColor="@color/accent" android:textSize="10.5sp" />
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+
+            cat << 'EOF' > app/src/main/java/com/mkvip/bigdpbrowser/MainActivity.kt
+          package com.mkvip.bigdpbrowser
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.content.Context
+          import android.content.res.ColorStateList
+          import android.media.AudioManager
+          import android.net.Uri
+          import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
+          import android.view.WindowManager
+          import android.webkit.CookieManager
+          import android.webkit.PermissionRequest
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.CheckBox
+          import android.widget.EditText
+          import android.widget.LinearLayout
+          import android.widget.SeekBar
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.OnBackPressedCallback
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AlertDialog
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowInsetsCompat
+          import com.mkvip.bigdpbrowser.databinding.ActivityMainBinding
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var binding: ActivityMainBinding
+              private val mainHandler = Handler(Looper.getMainLooper())
+              private val startUrl = "https://www.messenger.com/login/"
+              private val fbLoginFallbackUrl = "https://www.facebook.com/login.php?next=https%3A%2F%2Fwww.messenger.com%2F"
+              private var triedFbFallback = false
+              private val prefs by lazy { getSharedPreferences("mk_big_dp_prefs", Context.MODE_PRIVATE) }
+              private var bigDpEnabled = true
+              private var gridCols = 2
+              private var showInnerCircle = true
+              private var blurPx = 0
+              private var zoomPercent = 100
+              private var brightnessPct = 100
+              private var tileHeightPx = 220
+              private var forceMode = false
+              private var micMuted = false
+              private var speakerOn = true
+              private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                  binding = ActivityMainBinding.inflate(layoutInflater)
+                  setContentView(binding.root)
+                  ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { v, insets ->
+                      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                      v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                      insets
+                  }
+                  loadSettings()
+                  permLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA))
+                  configureAudio()
+                  setupWebView()
+                  setupControls()
+                  updateButtonLabels()
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() {
+                          if (binding.webView.canGoBack()) binding.webView.goBack() else finish()
+                      }
+                  })
+              }
+
+              private fun loadSettings() {
+                  bigDpEnabled = prefs.getBoolean("bigDpEnabled", true)
+                  gridCols = prefs.getInt("gridCols", 2)
+                  showInnerCircle = prefs.getBoolean("showInnerCircle", true)
+                  blurPx = prefs.getInt("blurPx", 0)
+                  zoomPercent = prefs.getInt("zoomPercent", 100)
+                  brightnessPct = prefs.getInt("brightnessPct", 100)
+                  tileHeightPx = prefs.getInt("tileHeightPx", 220)
+                  forceMode = prefs.getBoolean("forceMode", false)
+              }
+
+              private fun saveSettings() {
+                  prefs.edit()
+                      .putBoolean("bigDpEnabled", bigDpEnabled)
+                      .putInt("gridCols", gridCols)
+                      .putBoolean("showInnerCircle", showInnerCircle)
+                      .putInt("blurPx", blurPx)
+                      .putInt("zoomPercent", zoomPercent)
+                      .putInt("brightnessPct", brightnessPct)
+                      .putInt("tileHeightPx", tileHeightPx)
+                      .putBoolean("forceMode", forceMode)
+                      .apply()
+              }
+
+              private fun configureAudio() {
+                  try {
+                      val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                      am.mode = AudioManager.MODE_IN_COMMUNICATION
+                      am.isSpeakerphoneOn = speakerOn
+                      am.isMicrophoneMute = micMuted
+                  } catch (_: Throwable) {}
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              private fun setupWebView() {
+                  val cm = CookieManager.getInstance()
+                  cm.setAcceptCookie(true)
+                  cm.setAcceptThirdPartyCookies(binding.webView, true)
+                  binding.webView.settings.apply {
+                      javaScriptEnabled = true
+                      domStorageEnabled = true
+                      databaseEnabled = true
+                      javaScriptCanOpenWindowsAutomatically = true
+                      setSupportMultipleWindows(false)
+                      mediaPlaybackRequiresUserGesture = false
+                      loadWithOverviewMode = true
+                      useWideViewPort = true
+                      setSupportZoom(true)
+                      builtInZoomControls = true
+                      displayZoomControls = false
+                      textZoom = 95
+                      mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                      allowFileAccess = false
+                      allowContentAccess = false
+                      userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                  }
+                  binding.webView.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                          val s = request.url.scheme?.lowercase()
+                          return s != "http" && s != "https"
+                      }
+                      override fun onPageFinished(view: WebView, url: String) {
+                          val host = Uri.parse(url).host ?: "messenger.com"
+                          binding.tvTitle.text = "MK MANIK OLD MESSAGER · " + host.removePrefix("www.")
+                          CookieManager.getInstance().flush()
+                          if (!triedFbFallback && host.contains("messenger.com", true) && !url.contains("/t/") && !url.contains("/call")) {
+                              view.evaluateJavascript("(function(){var t=(document.body&&document.body.innerText||'').toLowerCase();var hasPw=!!document.querySelector('input[type=\"password\"]');return (!hasPw && t.indexOf('meaningful conversations')!==-1)?'PROMO':'OK';})()") { result ->
+                                  if (result != null && result.contains("PROMO")) {
+                                      triedFbFallback = true
+                                      view.loadUrl(fbLoginFallbackUrl)
+                                  }
+                              }
+                          }
+                          injectBigDpEngine()
+                      }
+                      override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                          mainHandler.postDelayed({ injectBigDpEngine() }, 450L)
+                      }
+                  }
+                  binding.webView.webChromeClient = object : WebChromeClient() {
+                      override fun onPermissionRequest(request: PermissionRequest) {
+                          val origin = request.origin
+                          val ok = origin != null && origin.scheme.equals("https", true)
+                          val res = request.resources.filter {
+                              it == PermissionRequest.RESOURCE_AUDIO_CAPTURE || it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                          }.toTypedArray()
+                          runOnUiThread { if (ok && res.isNotEmpty()) request.grant(res) else request.deny() }
+                      }
+                  }
+                  binding.webView.loadUrl(startUrl)
+              }
+
+              private fun setupControls() {
+                  binding.btnBack.setOnClickListener { if (binding.webView.canGoBack()) binding.webView.goBack() }
+                  binding.btnReload.setOnClickListener { binding.webView.reload() }
+                  binding.urlBar.setOnClickListener {
+                      val input = EditText(this).apply { setText(binding.webView.url ?: startUrl); setSingleLine(true) }
+                      AlertDialog.Builder(this).setTitle("Open URL").setView(input)
+                          .setPositiveButton("Go") { _, _ ->
+                              val raw = input.text.toString().trim()
+                              val url = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else "https://" + raw
+                              val scheme = Uri.parse(url).scheme?.lowercase()
+                              if (scheme == "http" || scheme == "https") binding.webView.loadUrl(url)
+                          }
+                          .setNeutralButton("FB Login") { _, _ -> triedFbFallback = true; binding.webView.loadUrl(fbLoginFallbackUrl) }
+                          .setNegativeButton("Messenger") { _, _ -> triedFbFallback = false; binding.webView.loadUrl(startUrl) }.show()
+                  }
+                  binding.btnBigDpToggle.setOnClickListener {
+                      bigDpEnabled = !bigDpEnabled; saveSettings(); updateButtonLabels(); injectBigDpEngine()
+                      Toast.makeText(this, if (bigDpEnabled) "Big Profile Photo ON" else "Big Profile Photo OFF", Toast.LENGTH_SHORT).show()
+                  }
+                  binding.btnCols.setOnClickListener { gridCols = if (gridCols == 2) 1 else 2; saveSettings(); updateButtonLabels(); injectBigDpEngine() }
+                  binding.btnCircle.setOnClickListener { showInnerCircle = !showInnerCircle; saveSettings(); updateButtonLabels(); injectBigDpEngine() }
+                  binding.btnMic.setOnClickListener { micMuted = !micMuted; configureAudio(); updateButtonLabels() }
+                  binding.btnSpeaker.setOnClickListener { speakerOn = !speakerOn; configureAudio(); updateButtonLabels() }
+                  binding.btnStyle.setOnClickListener { showStyleDialog() }
+              }
+
+              private fun updateButtonLabels() {
+                  val accent = ContextCompat.getColor(this, R.color.accent)
+                  val elevated = ContextCompat.getColor(this, R.color.surface_elevated)
+                  val darkInk = 0xFF06121E.toInt()
+                  val white = ContextCompat.getColor(this, R.color.white)
+                  val emeraldSoft = ContextCompat.getColor(this, R.color.emerald_soft)
+                  val emerald = ContextCompat.getColor(this, R.color.emerald)
+                  val rose = ContextCompat.getColor(this, R.color.rose)
+                  val accentSoft = ContextCompat.getColor(this, R.color.accent_soft)
+                  binding.btnBigDpToggle.text = if (bigDpEnabled) "Big DP ON" else "Big DP OFF"
+                  binding.btnBigDpToggle.backgroundTintList = ColorStateList.valueOf(if (bigDpEnabled) accent else elevated)
+                  binding.btnBigDpToggle.setTextColor(if (bigDpEnabled) darkInk else white)
+                  binding.btnCols.text = if (gridCols == 2) "2-Col" else "1-Col"
+                  binding.btnCircle.text = if (showInnerCircle) "Circle ON" else "No Circle"
+                  binding.btnMic.text = if (micMuted) "Muted" else "Mic ON"
+                  binding.btnMic.backgroundTintList = ColorStateList.valueOf(if (micMuted) rose else emeraldSoft)
+                  binding.btnMic.setTextColor(if (micMuted) white else emerald)
+                  binding.btnSpeaker.text = if (speakerOn) "Speaker" else "Ear"
+                  binding.btnSpeaker.backgroundTintList = ColorStateList.valueOf(if (speakerOn) accentSoft else elevated)
+                  binding.btnSpeaker.setTextColor(if (speakerOn) accent else white)
+              }
+
+              private fun showStyleDialog() {
+                  val pad = (16 * resources.displayMetrics.density).toInt()
+                  val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0) }
+                  val tvBlur = TextView(this).apply { text = "Background Blur: " + blurPx + "px" }
+                  val sbBlur = SeekBar(this).apply { max = 16; progress = blurPx }
+                  sbBlur.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { blurPx = p; tvBlur.text = "Background Blur: " + blurPx + "px"; injectBigDpEngine() }
+                      override fun onStartTrackingTouch(s: SeekBar?) {}
+                      override fun onStopTrackingTouch(s: SeekBar?) {}
+                  })
+                  val tvZoom = TextView(this).apply { text = "Photo Zoom: " + zoomPercent + "%"; setPadding(0, pad / 2, 0, 0) }
+                  val sbZoom = SeekBar(this).apply { max = 50; progress = (zoomPercent - 100).coerceIn(0, 50) }
+                  sbZoom.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { zoomPercent = 100 + p; tvZoom.text = "Photo Zoom: " + zoomPercent + "%"; injectBigDpEngine() }
+                      override fun onStartTrackingTouch(s: SeekBar?) {}
+                      override fun onStopTrackingTouch(s: SeekBar?) {}
+                  })
+                  val tvBright = TextView(this).apply { text = "Brightness: " + brightnessPct + "%"; setPadding(0, pad / 2, 0, 0) }
+                  val sbBright = SeekBar(this).apply { max = 60; progress = (brightnessPct - 65).coerceIn(0, 60) }
+                  sbBright.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { brightnessPct = 65 + p; tvBright.text = "Brightness: " + brightnessPct + "%"; injectBigDpEngine() }
+                      override fun onStartTrackingTouch(s: SeekBar?) {}
+                      override fun onStopTrackingTouch(s: SeekBar?) {}
+                  })
+                  val tvHeight = TextView(this).apply { text = "Call Tile Height: " + tileHeightPx + "px"; setPadding(0, pad / 2, 0, 0) }
+                  val sbHeight = SeekBar(this).apply { max = 200; progress = (tileHeightPx - 150).coerceIn(0, 200) }
+                  sbHeight.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { tileHeightPx = 150 + p; tvHeight.text = "Call Tile Height: " + tileHeightPx + "px"; injectBigDpEngine() }
+                      override fun onStartTrackingTouch(s: SeekBar?) {}
+                      override fun onStopTrackingTouch(s: SeekBar?) {}
+                  })
+                  val cbForce = CheckBox(this).apply {
+                      text = "Force Big DP even if call screen isn't detected"
+                      isChecked = forceMode
+                      setPadding(0, pad / 2, 0, 0)
+                      setOnCheckedChangeListener { _, checked -> forceMode = checked; injectBigDpEngine() }
+                  }
+                  container.addView(tvBlur); container.addView(sbBlur); container.addView(tvZoom); container.addView(sbZoom)
+                  container.addView(tvBright); container.addView(sbBright); container.addView(tvHeight); container.addView(sbHeight); container.addView(cbForce)
+                  AlertDialog.Builder(this).setTitle("Big Photo Call Style").setView(container)
+                      .setPositiveButton("Save") { _, _ -> saveSettings(); injectBigDpEngine() }
+                      .setNegativeButton("Reset") { _, _ ->
+                          blurPx = 0; zoomPercent = 100; brightnessPct = 100; tileHeightPx = 220; forceMode = false; gridCols = 2; showInnerCircle = true
+                          saveSettings(); updateButtonLabels(); injectBigDpEngine()
+                      }.show()
+              }
+
+              private fun injectBigDpEngine() {
+                  val cfgJson = "{\"enabled\":" + bigDpEnabled + ",\"cols\":" + gridCols + ",\"showCircle\":" + showInnerCircle +
+                      ",\"blur\":" + blurPx + ",\"zoom\":" + (zoomPercent / 100.0) + ",\"bright\":" + (brightnessPct / 100.0) +
+                      ",\"tileHeight\":" + tileHeightPx + ",\"force\":" + forceMode + "}"
+                  val script = "(function(){var cfg=" + cfgJson + ";window.__mkBigDpCfg=cfg;" +
+                      "var r=document.documentElement;r.style.setProperty('--mk-dp-blur',cfg.blur+'px');" +
+                      "r.style.setProperty('--mk-dp-zoom',String(cfg.zoom));r.style.setProperty('--mk-dp-bright',String(cfg.bright));" +
+                      "r.style.setProperty('--mk-dp-tile-h',cfg.tileHeight+'px');" +
+                      "var s=document.getElementById('mk-big-dp-style');if(!s){s=document.createElement('style');s.id='mk-big-dp-style';(document.head||document.documentElement).appendChild(s);}" +
+                      "var hc=cfg.showCircle?'':'body.mk-big-dp-call .mk-big-dp-tile img.mk-avatar-src,body.mk-big-dp-call .mk-big-dp-tile svg.mk-avatar-src{opacity:0!important;}';" +
+                      "s.textContent='a[href*=\"play.google.com\"],a[href*=\"apps.apple.com\"]{display:none!important;}'+" +
+                      "'body.mk-big-dp-call .mk-big-dp-tile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#0a0b0f!important;min-height:var(--mk-dp-tile-h)!important;border-radius:10px!important;}'+" +
+                      "'body.mk-big-dp-call .mk-big-dp-layer{position:absolute!important;inset:0!important;z-index:-1!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;filter:blur(var(--mk-dp-blur)) brightness(var(--mk-dp-bright))!important;transform:scale(var(--mk-dp-zoom))!important;opacity:1!important;pointer-events:none!important;}'+" +
+                      "'body.mk-big-dp-call .mk-big-dp-unblur{filter:none!important;-webkit-filter:none!important;opacity:1!important;background-size:cover!important;background-position:center!important;}'+" +
+                      "'body.mk-big-dp-call .mk-big-dp-grid{display:grid!important;grid-template-columns:repeat('+cfg.cols+',minmax(0,1fr))!important;gap:6px!important;padding:6px!important;}'+" +
+                      "'#mk-big-dp-fullscreen{position:fixed!important;inset:0!important;z-index:0!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;filter:blur(var(--mk-dp-blur)) brightness(var(--mk-dp-bright))!important;transform:scale(var(--mk-dp-zoom))!important;pointer-events:none!important;}'+" +
+                      "'body.mk-big-dp-solo [role=\"main\"]{background:transparent!important;}'+hc;" +
+                      "function clr(){document.body.classList.remove('mk-big-dp-call','mk-big-dp-solo');var f=document.getElementById('mk-big-dp-fullscreen');if(f)f.remove();document.querySelectorAll('.mk-big-dp-layer').forEach(function(n){n.remove();});document.querySelectorAll('.mk-big-dp-tile').forEach(function(n){n.classList.remove('mk-big-dp-tile');});document.querySelectorAll('.mk-big-dp-grid').forEach(function(n){n.classList.remove('mk-big-dp-grid');});document.querySelectorAll('.mk-avatar-src').forEach(function(n){n.classList.remove('mk-avatar-src');});}" +
+                      "function isC(){if(cfg.force)return true;var h=(location.href||'').toLowerCase();if(/\\/(call|groupcall|rtc|room|rooms|videocall|audiocall)/.test(h))return true;var t=(document.body.innerText||'').toLowerCase();return t.indexOf('participants')!==-1||t.indexOf('joined the call')!==-1||t.indexOf('leave call')!==-1||t.indexOf('end call')!==-1||t.indexOf('hang up')!==-1||t.indexOf('mute microphone')!==-1||!!document.querySelector('button[aria-label*=\"Leave call\" i],button[aria-label*=\"End call\" i],button[aria-label*=\"Hang up\" i],button[aria-label*=\"Mute\" i]');}" +
+                      "function getU(el){if(!el)return null;if(el.tagName==='IMG'&&el.src&&/^https?:\\/\\//i.test(el.src)&&(el.naturalWidth||el.width||0)>=24)return el.src;if(el.tagName==='IMAGE'||el.tagName==='image'){var h=el.getAttribute('href')||el.getAttribute('xlink:href');if(h&&/^https?:\\/\\//i.test(h))return h;}var b=(el.style&&el.style.backgroundImage)||'';if(!b){try{b=getComputedStyle(el).backgroundImage||'';}catch(e){}}var m=b.match(/url\\([\"']?(https?:\\/\\/[^\"')]+)[\"']?\\)/i);return m?m[1]:null;}" +
+                      "function isP(u){if(!u)return false;var l=u.toLowerCase();if(l.indexOf('emoji')!==-1||l.indexOf('rsrc.php')!==-1||l.indexOf('static.xx.fbcdn.net')!==-1)return false;return l.indexOf('scontent')!==-1||l.indexOf('fbcdn')!==-1||l.indexOf('graph.facebook')!==-1||l.indexOf('lookaside')!==-1;}" +
+                      "function tileOf(el){var c=el,best=null;for(var i=0;i<8&&c&&c!==document.body;i++){var q=c.getBoundingClientRect();if(q.width>=100&&q.height>=100&&q.width<=window.innerWidth*0.98){best=c;if(c.getAttribute('role')==='gridcell'||c.hasAttribute('data-testid'))return c;}c=c.parentElement;}return best;}" +
+                      "function run(){if(!cfg.enabled||!document.body||!isC()){clr();return;}document.body.classList.add('mk-big-dp-call');document.querySelectorAll('div[style*=\"blur\"],img[style*=\"blur\"]').forEach(function(e){e.classList.add('mk-big-dp-unblur');});" +
+                      "var urls=[],tiles=new Set();Array.from(document.querySelectorAll('img,image,div[style*=\"background-image\"]')).forEach(function(el){var u=getU(el);if(!isP(u))return;var rc=el.getBoundingClientRect();if(rc.width<22||rc.height<22)return;var t=tileOf(el);if(!t)return;el.classList.add('mk-avatar-src');t.classList.add('mk-big-dp-tile');tiles.add(t);if(urls.indexOf(u)===-1)urls.push(u);var ly=t.querySelector(':scope>.mk-big-dp-layer');if(!ly){ly=document.createElement('div');ly.className='mk-big-dp-layer';t.insertBefore(ly,t.firstChild);}var d='url(\"'+u.replace(/\"/g,'\\\\\"')+'\")';if(ly.style.backgroundImage!==d)ly.style.backgroundImage=d;});" +
+                      "if(tiles.size>=2){var pm=new Map();tiles.forEach(function(t){if(t.parentElement)pm.set(t.parentElement,(pm.get(t.parentElement)||0)+1);});pm.forEach(function(cnt,p){if(cnt>=2)p.classList.add('mk-big-dp-grid');});}" +
+                      "if(urls.length===1||tiles.size===1){document.body.classList.add('mk-big-dp-solo');var fs=document.getElementById('mk-big-dp-fullscreen');if(!fs){fs=document.createElement('div');fs.id='mk-big-dp-fullscreen';document.body.insertBefore(fs,document.body.firstChild);}fs.style.backgroundImage='url(\"'+urls[0].replace(/\"/g,'\\\\\"')+'\")';}else{document.body.classList.remove('mk-big-dp-solo');var of=document.getElementById('mk-big-dp-fullscreen');if(of)of.remove();}}" +
+                      "run();if(!window.__mkBigDpObs){window.__mkBigDpObs=new MutationObserver(function(){if(window.__mkBigDpT)return;window.__mkBigDpT=setTimeout(function(){window.__mkBigDpT=null;if(window.__mkBigDpCfg)run();},250);});window.__mkBigDpObs.observe(document.documentElement,{childList:true,subtree:true});setInterval(run,1200);}})();"
+                  binding.webView.evaluateJavascript(script, null)
+              }
+
+              override fun onDestroy() {
+                  mainHandler.removeCallbacksAndMessages(null)
+                  binding.webView.destroy()
+                  super.onDestroy()
+              }
+          }
+          EOF
+          fi
+
+      - name: Build MK MANIK OLD MESSAGER APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MK-MANIK-OLD-MESSAGER-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
